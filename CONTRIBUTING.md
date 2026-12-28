@@ -1,65 +1,47 @@
-# Contributing
+# 기여하기
 
-[English](CONTRIBUTING.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
+[한국어](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md) · [Deutsch](CONTRIBUTING.de.md) · [日本語](CONTRIBUTING.ja.md) · [Русский](CONTRIBUTING.ru.md)
 
-## First contribution
+## 첫 기여
 
-- **Share feedback.** Check [open issues](https://github.com/BaaRai/ARTEX/issues) for the same problem or proposal and add any new details there. For a new idea, explain what you were trying to do and what would make it easier.
-- **Report a problem.** Include a short reproduction and the relevant environment. For a UI issue, a sanitized screenshot and the browser version can help. Remove credentials, private URLs, and sensitive task data before posting.
-- **Report a security issue.** Do not open a public issue for a vulnerability; follow [SECURITY.md](SECURITY.md) to report it privately.
-- **Send a small change.** A documentation correction or a focused UI improvement is a good place to start. Check [open pull requests](https://github.com/BaaRai/ARTEX/pulls) for overlapping work and refer to the relevant issue in your PR so readers can find the discussion.
+- **피드백 공유하기.** [열려 있는 이슈](https://github.com/BaaRai/ARTEX/issues)에서 동일한 문제나 제안이 있는지 확인하고 새로운 세부 정보를 추가해 주세요. 새로운 아이디어인 경우 무엇을 하려고 했는지, 그리고 무엇이 작업을 더 쉽게 만들어 줄지 설명해 주세요.
+- **문제 보고하기.** 짧은 재현 절차와 관련 환경 정보를 포함해 주세요. UI 문제인 경우 민감한 정보를 가린 스크린샷과 브라우저 버전이 도움이 됩니다. 게시하기 전에 자격 증명, 비공개 URL 및 민감한 작업 데이터를 제거해 주세요.
+- **보안 문제 보고하기.** 취약점에 대해서는 공개 이슈를 열지 말고 [SECURITY.md](SECURITY.md)에 따라 비공개로 보고해 주세요.
+- **작은 변경 사항 보내기.** 문서 수정이나 집중된 UI 개선부터 시작하는 것이 좋습니다. [열려 있는 Pull Request](https://github.com/BaaRai/ARTEX/pulls)에서 중복되는 작업이 있는지 확인하고, 읽는 사람이 논의를 찾을 수 있도록 PR에서 관련 이슈를 참조해 주세요.
 
-## Pull requests
+## Pull Request
 
-- **At most 7 open pull requests per contributor.** The repository enforces this with GitHub's pull request creation limit, drafts included: when you reach it, close or merge one before opening another. Review is manual, one change at a time, so a larger batch makes the queue unmanageable and slows everyone down, including you. If you have more changes queued, open one issue that lists them and wait for the current ones to be reviewed.
-- **One focused change per PR.** If a change has independent parts, split it into a small number of PRs and say in each description what the other parts depend on.
-- **Keep each PR reviewable.** Split independent parts and say in each description what the other parts depend on. Aim for one coherent change per PR, not an arbitrary line count. A large mechanical change (localization files, documentation, generated code, test fixtures) is fine when a key-parity check, a schema check or a test verifies it; say how you verified it. If a PR is too large to review or audit reliably, it is parked with the `feature` label and we ask you to split it by subsystem. The PR is the unit of review, not the unit of the feature.
-- **Security, concurrency and database changes stay small.** They are reviewed line by line, with an automated audit pass before merge; split early and keep the risky part isolated.
-- **Every PR gets a first answer.** A parked PR stays open; address the split request and ask for review again. Duplicate or superseded PRs are closed with the reason and the number of the PR that replaces them.
-- **First come, first served on overlapping work.** When two or more PRs address the same issue or the same fix, the earliest one gets the first chance. Post the review findings on that PR and give its author time to address them. Merge a later duplicate, or open a maintainer-side replacement, only if the earlier PR is abandoned or cannot be fixed. When you replace it, say so in the closing comment and credit the original author.
-- **Describe the change.** State the problem, the behavior change and what you tested. A pull request with no description is a request for changes.
-- **Keep "Allow edits by maintainers" enabled.** Leave the maintainer-edit checkbox checked on pull requests from personal forks so maintainers can resolve small conflicts or apply minor polish fixes directly on your branch without extra back-and-forth.
-- **Do not edit `CHANGELOG.md`.** Maintainers update the changelog at release time; leaving `CHANGELOG.md` untouched avoids unnecessary merge conflicts while `main` moves quickly.
-- **Provider support stays generic.** Any OpenAI- or Anthropic-compatible endpoint works through a model profile; provider convenience goes in as a neutral preset (name and base URL) or a docs recipe, with no vendor logos, promotional codes, baked vendor endpoints, or vendor-specific environment variables. A new wire format needs a schema migration, a profile save/load test, and a live connection test.
+- **기여자당 열려 있는 Pull Request는 최대 7개까지입니다.** 이 저장소는 초안(Draft)을 포함하여 GitHub의 Pull Request 생성 제한으로 이를 강제하며, 한도에 도달하면 새 PR을 열기 전에 기존 PR 중 하나를 닫거나 병합해야 합니다. 리뷰는 한 번에 하나의 변경 사항씩 수동으로 진행되므로, 더 많은 PR이 쌓이면 대기열을 관리할 수 없게 되고 본인을 포함한 모든 사람의 속도가 느려집니다. 대기 중인 변경 사항이 더 있다면 이를 나열한 이슈 하나를 열고 현재 PR들이 리뷰되기를 기다려 주세요.
+- **PR당 하나의 집중된 변경 사항만 포함하세요.** 변경 사항에 독립적인 부분들이 있다면 소수의 PR로 분할하고, 각 PR 설명에 다른 부분들이 무엇에 의존하는지 명시해 주세요.
+- **각 PR을 리뷰 가능한 크기로 유지하세요.** 독립적인 부분은 분할하고 각 설명에 다른 부분들이 무엇에 의존하는지 적어 주세요. 임의의 줄 수가 아니라 PR당 하나의 일관된 변경 사항을 목표로 하세요. 대규모의 기계적 변경(현지화 파일, 문서, 생성된 코드, 테스트 픽스처)은 키 일치(key-parity) 검사, 스키마 검사 또는 테스트로 검증된다면 괜찮으며, 어떻게 검증했는지 명시해 주세요. PR이 너무 커서 신뢰할 수 있게 리뷰하거나 감사하기 어려운 경우 `feature` 레이블이 지정되어 보류되며 하위 시스템별로 분할해 달라고 요청받게 됩니다. PR은 기능의 단위가 아니라 리뷰의 단위입니다.
+- **보안, 동시성 및 데이터베이스 변경 사항은 작게 유지하세요.** 이러한 변경은 병합 전에 자동화된 감사 과정을 거쳐 한 줄씩 리뷰되므로, 초기에 분할하고 위험한 부분을 격리해 두세요.
+- **모든 PR은 첫 답변을 받습니다.** 보류된 PR은 열린 상태로 유지되므로 분할 요청을 해결한 뒤 다시 리뷰를 요청해 주세요. 중복되었거나 대체된 PR은 사유 및 이를 대체하는 PR 번호와 함께 닫힙니다.
+- **중복되는 작업은 선착순을 원칙으로 합니다.** 두 개 이상의 PR이 동일한 이슈나 동일한 수정 사항을 다루는 경우 가장 먼저 제출된 PR이 우선 기회를 얻습니다. 리뷰 결과는 해당 PR에 남기고 작성자가 이를 해결할 시간을 줍니다. 더 늦게 제출된 중복 PR을 병합하거나 메인테이너 측에서 대체 PR을 여는 것은 이전 PR이 방치되었거나 수정할 수 없는 경우에만 해당합니다. 대체할 때는 닫기 코멘트에 그 사실을 명시하고 원 작성자의 공로를 표기합니다.
+- **변경 사항을 설명하세요.** 문제, 동작 변경 내용, 그리고 테스트한 내용을 기술해 주세요. 설명이 없는 Pull Request에는 변경 요청(request for changes)이 내려집니다.
+- **"Allow edits by maintainers"(메인테이너의 편집 허용) 옵션을 활성화해 두세요.** 개인 포크(fork)에서 보낸 Pull Request에서는 불필요한 왕복 없이 메인테이너가 브랜치에서 직접 작은 충돌을 해결하거나 사소한 다듬기 수정을 적용할 수 있도록 메인테이너 편집 허용 체크박스를 선택된 상태로 유지해 주세요.
+- **`CHANGELOG.md`를 수정하지 마세요.** 메인테이너가 릴리스 시점에 변경 로그를 업데이트하므로, `main` 브랜치가 빠르게 변경되는 동안 불필요한 병합 충돌을 피하기 위해 `CHANGELOG.md`는 건드리지 마세요.
+- **제공자(Provider) 지원은 범용적으로 유지됩니다.** 모든 OpenAI 또는 Anthropic 호환 엔드포인트는 모델 프로필을 통해 동작합니다. 제공자 편의 기능은 벤더 로고, 프로모션 코드, 하드코딩된 벤더 엔드포인트 또는 벤더별 환경 변수 없이 중립적인 프리셋(이름 및 기본 URL)이나 문서 레시피 형태로만 추가됩니다. 새로운 와이어 포맷에는 스키마 마이그레이션, 프로필 저장/불러오기 테스트, 실제 연결 테스트가 필요합니다.
 
-## Checking the web app
+## 웹 앱 검사하기
 
-Use Node 22 and run `bash scripts/verify.sh --web-only --keep-going` from the
-repository root. This checks TypeScript and runs every `test:*` script in
-`web/package.json`. The failure summary gives the command to rerun each
-failed check. Omit `--keep-going` to stop at the first failure.
+Node 22를 사용하여 저장소 루트에서 `bash scripts/verify.sh --web-only --keep-going`을 실행하세요. 이 명령은 TypeScript를 검사하고 `web/package.json`의 모든 `test:*` 스크립트를 실행합니다. 실패 요약에는 실패한 각 검사를 다시 실행할 수 있는 명령이 표시됩니다. 첫 번째 실패에서 중단하려면 `--keep-going`을 생략하세요.
 
-Add `--full` for Biome and the static build. Use a checkout with LF line
-endings for Biome and a POSIX shell for the static build. To reproduce a
-clean CI install, run `(cd web && npm ci)` first. The verifier reuses an
-existing `web/node_modules` unless the lockfile is newer.
+Biome 및 정적 빌드를 포함하려면 `--full`을 추가하세요. Biome에는 LF 줄 바꿈이 적용된 체크아웃을 사용하고 정적 빌드에는 POSIX 셸을 사용하세요. 깨끗한 CI 설치 환경을 재현하려면 먼저 `(cd web && npm ci)`를 실행하세요. 검증 스크립트는 lockfile이 더 최신이 아닌 한 기존 `web/node_modules`를 재사용합니다.
 
-For each new `test:*` script, add a matching `npm run test:…` step to the
-`web` job in `.github/workflows/ci.yml`. Run `bash scripts/test-verify.sh`
-to check that the local and CI commands agree without installing dependencies.
+새로운 `test:*` 스크립트를 추가할 때마다 `.github/workflows/ci.yml`의 `web` 작업에 일치하는 `npm run test:…` 단계를 추가하세요. 의존성을 설치하지 않고 로컬 명령과 CI 명령이 일치하는지 확인하려면 `bash scripts/test-verify.sh`를 실행하세요.
 
-## Checking Go dependencies
+## Go 의존성 검사하기
 
-The main CI job and release builds use the Go version in `go.mod`. Before building, CI and
-`scripts/verify.sh --go-only` run `go mod tidy -diff` to report stale module
-files and `go mod verify` to check the downloaded module cache for changes.
-If the first check shows a diff, run `go mod tidy` with the project's Go version
-and review the changes to `go.mod` and `go.sum` together. If every line of
-`go.sum` shows up as changed in an existing Windows checkout, save it with LF
-line endings and repeat the check.
+기본 CI 작업과 릴리스 빌드는 `go.mod`에 지정된 Go 버전을 사용합니다. 빌드하기 전에 CI와 `scripts/verify.sh --go-only`는 오래된 모듈 파일을 보고하기 위해 `go mod tidy -diff`를 실행하고, 다운로드된 모듈 캐시의 변경 여부를 확인하기 위해 `go mod verify`를 실행합니다. 첫 번째 검사에서 차이(diff)가 표시되면 프로젝트의 Go 버전으로 `go mod tidy`를 실행하고 `go.mod` 및 `go.sum`의 변경 사항을 함께 검토하세요. 기존 Windows 체크아웃에서 `go.sum`의 모든 줄이 변경된 것으로 나타나면 LF 줄 바꿈으로 저장하고 검사를 다시 실행하세요.
 
-## Updating Docker image pins
+## Docker 이미지 핀 업데이트하기
 
-The Dockerfile and the PostgreSQL service in `docker-compose.yml` use a readable tag followed
-by a digest. Review these pins regularly for upstream security updates. When refreshing a pin,
-run `docker buildx imagetools inspect <image>:<tag>` and use the top-level index digest. Check
-that the index includes `linux/amd64` and `linux/arm64` before proposing the update. Record the
-old and new digests in the PR so reviewers can verify the change.
+Dockerfile과 `docker-compose.yml`의 PostgreSQL 서비스는 읽기 쉬운 태그 뒤에 다이제스트(digest)가 붙는 형식을 사용합니다. 업스트림 보안 업데이트를 위해 이러한 핀을 정기적으로 검토하세요. 핀을 갱신할 때는 `docker buildx imagetools inspect <image>:<tag>`를 실행하여 최상위 인덱스 다이제스트를 사용하세요. 업데이트를 제안하기 전에 인덱스에 `linux/amd64`와 `linux/arm64`가 포함되어 있는지 확인하세요. 리뷰어가 변경 사항을 검증할 수 있도록 PR에 기존 다이제스트와 새 다이제스트를 모두 기록해 주세요.
 
-## Issues
+## 이슈
 
-- One problem per issue. Include the version or commit, what you ran and what you expected.
+- 이슈당 하나의 문제만 작성하세요. 버전 또는 커밋, 실행한 내용, 그리고 예상한 결과를 포함해 주세요.
 
-## Security
+## 보안
 
-- Do not open a public issue for a vulnerability in ARTEX itself. Follow the [private reporting instructions](SECURITY.md#reporting-a-vulnerability).
+- ARTEX 자체의 취약점에 대해서는 공개 이슈를 열지 마세요. [비공개 보고 안내](SECURITY.md#reporting-a-vulnerability)를 따라 주세요.

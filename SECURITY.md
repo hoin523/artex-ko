@@ -1,170 +1,124 @@
-# Security Policy
+# 보안 정책
 
-[English](SECURITY.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
+[한국어](SECURITY.md) · [English](SECURITY.en.md) · [日本語](SECURITY.ja.md) · [Русский](SECURITY.ru.md)
 
-## Supported Versions
+## 지원 버전
 
-ARTEX is an autonomous penetration-testing tool. Security fixes are provided only for the latest official release line. The `main` branch is not considered a stable release and may change at any time.
+ARTEX는 자율 침투 테스트 도구입니다. 보안 패치는 최신 공식 릴리스 라인에 대해서만 제공됩니다. `main` 브랜치는 안정 릴리스로 간주되지 않으며 언제든지 변경될 수 있습니다.
 
-Only the latest release line receives security fixes. Older releases do not receive fixes; please upgrade to the latest release.
+보안 패치는 최신 릴리스 라인에만 제공됩니다. 이전 릴리스에는 패치가 제공되지 않으므로 최신 릴리스로 업그레이드하시기 바랍니다.
 
-Notes:
-- Please upgrade to the latest release before reporting a vulnerability.
-- Forks, custom builds from arbitrary commits, and modified versions are not covered by official support.
+참고:
+- 취약점을 제보하기 전에 최신 릴리스로 업그레이드해 주세요.
+- 포크(Fork), 임의의 커밋에서 직접 빌드한 커스텀 빌드, 수정된 버전은 공식 지원 대상에 포함되지 않습니다.
 
-## Reporting a Vulnerability
+## 취약점 제보
 
-**Do not open a public issue for a security vulnerability.**
+**보안 취약점에 대해서는 공개 이슈를 등록하지 마십시오.**
 
-Sign in to GitHub and use the [private vulnerability report form](https://github.com/BaaRai/ARTEX/security/advisories/new). You can also reach it from the repository's **Security and quality** tab under **Advisories** → **Report a vulnerability**. This is the only reporting channel.
+GitHub에 로그인한 후 [비공개 취약점 제보 양식](https://github.com/BaaRai/ARTEX/security/advisories/new)을 이용해 주세요. 저장소의 **Security and quality** 탭 아래 **Advisories** → **Report a vulnerability**를 통해서도 접근할 수 있습니다. 이것이 유일한 공식 제보 채널입니다.
 
-Please include:
-- A description of the vulnerability and its expected impact.
-- The ARTEX version and/or commit hash.
-- Runtime environment (OS, Docker/local, PostgreSQL, LLM provider, etc.).
-- Minimal reproduction steps (PoC).
-- Logs, screenshots, or sample traffic with **sensitive data removed**.
-- Suggested remediation, if available.
+제보 시 다음 내용을 포함해 주세요:
+- 취약점에 대한 설명 및 예상되는 영향
+- ARTEX 버전 및/또는 커밋 해시
+- 실행 환경(OS, Docker/로컬, PostgreSQL, LLM 프로바이더 등)
+- 최소 재현 절차(PoC)
+- **민감한 데이터가 제거된** 로그, 스크린샷 또는 샘플 트래픽
+- 가능한 경우 권장 완화 또는 해결 방안
 
-**Do not send** real third-party data, credentials, tokens, customer data, or unredacted sensitive content.
+실제 제3자 데이터, 자격 증명, 토큰, 고객 데이터 또는 가려지지 않은(unredacted) 민감한 정보는 **절대 전송하지 마십시오.**
 
-## Scope and Authorized Testing
+## 테스트 범위 및 인가된 테스트
 
-ARTEX is an offensive-security tool. Test only against:
-- Your own ARTEX deployment in a lab or local environment;
-- Systems you own;
-- Targets explicitly authorized in writing (bug bounty, pentest contract, etc.).
+ARTEX는 공격적 보안(Offensive-Security) 도구입니다. 반드시 다음 대상에 한해서만 테스트하십시오:
+- 랩 또는 로컬 환경에 직접 배포한 본인의 ARTEX 인스턴스
+- 본인이 소유한 시스템
+- 서면으로 명시적 인가를 받은 대상(버그 바운티, 모의해킹 계약 등)
 
-Testing, scanning, or exploiting third-party systems without explicit authorization is strictly prohibited. Reports that violate this principle may be closed without action.
+명시적 인가 없이 제3자 시스템을 테스트, 스캔 또는 익스플로잇하는 행위는 엄격히 금지됩니다. 이 원칙을 위반한 제보는 별도 조치 없이 종결될 수 있습니다.
 
-## Trusted Inputs and Scope Enforcement
+## 신뢰할 수 있는 입력 및 범위 적용
 
-ARTEX trusts the scanner output file (`output.json`) that `ingest_bbot` reads. The `scope_distance` field carried on scope-relevant events is the scanner's own verdict and is ingested as-is: an event the scanner marks in scope (per its own `-s`/`--no-scope` configuration) is treated as in scope without being re-checked against ARTEX's rule set.
+ARTEX는 `ingest_bbot`이 읽어 들이는 스캐너 출력 파일(`output.json`)을 신뢰합니다. 범위 관련 이벤트에 포함된 `scope_distance` 필드는 스캐너 자체의 판정 결과이며 그대로 수집됩니다. 즉, 스캐너가 자체 `-s`/`--no-scope` 설정에 따라 범위 내(in scope)로 표시한 이벤트는 ARTEX의 규칙 세트와 대조하여 재검증하지 않고 범위 내로 처리됩니다.
 
-The enforced trust boundary for asset insertion is `insert_assets`, which runs every candidate through `EvaluateAssetGate`: block rules always apply, and a task allow-list is enforced when one is configured. A rejected candidate is returned as an `insertion forbidden` error for that asset and is never inserted, so it cannot reach task execution. `in_scope_not_asset` in the `ingest_bbot` result is a different count: in-scope events that are not asset types (findings and the like).
+자산 삽입 시 강제되는 신뢰 경계는 `insert_assets`이며, 모든 후보를 `EvaluateAssetGate`에 통과시킵니다. 차단(block) 규칙은 항상 적용되며, 태스크에 허용 목록(allow-list)이 설정된 경우 허용 목록도 강제됩니다. 거부된 후보는 해당 자산에 대해 `insertion forbidden` 오류로 반환되어 절대 삽입되지 않으므로 태스크 실행 단계에 도달할 수 없습니다. `ingest_bbot` 결과의 `in_scope_not_asset`은 이와 다른 카운트로, 자산 유형이 아닌 범위 내 이벤트(발견 사항 등)의 수를 의미합니다.
 
-Accepted gap: when a task has no allow-list, there is no allow rule to apply (block rules still run), and any host carried on an in-scope event that is not blocked enters the graph as an asset. Operators who rely on the scanner's scope rules alone should configure an allow-list per task, or review `output.json` before feeding it to ARTEX. Cross-checking ingested events against ARTEX's own rule set would change what existing scanner configurations mean for those operators, so it is treated as a deliberate design question (see #317), not an accepted vulnerability.
+수용된 격차(Accepted gap): 태스크에 허용 목록이 설정되지 않은 경우 적용할 허용 규칙이 없으므로(차단 규칙은 여전히 실행됨), 차단되지 않은 범위 내 이벤트에 포함된 모든 호스트가 자산으로 그래프에 추가됩니다. 스캐너의 범위 규칙에만 의존하는 운영자는 태스크별로 허용 목록을 구성하거나, `output.json`을 ARTEX에 전달하기 전에 사전에 검토해야 합니다. 수집된 이벤트를 ARTEX 자체 규칙 세트와 교차 검증하면 해당 운영자들에게 기존 스캐너 설정의 의미가 달라지므로, 이는 수용된 취약점이 아니라 의도적인 설계 문제(#317 참고)로 취급됩니다.
 
-## Outbound Model Listing (`POST /api/llm/models`)
+## 아웃바운드 모델 목록 조회 (`POST /api/llm/models`)
 
-`POST /api/llm/models` fetches model lists from the provider endpoint and optional HTTP proxy supplied in the request. By default, ARTEX allows only `http` and `https` URLs whose hosts resolve exclusively to public IP addresses (blocking loopback, RFC1918 private networks, IPv6 unique-local `fc00::/7`, link-local/cloud metadata such as `169.254.169.254`, unspecified, and multicast addresses, carrier-grade NAT `100.64.0.0/10`, the benchmarking range `198.18.0.0/15`, `192.0.0.0/24` and the reserved block `240.0.0.0/4`; a NAT64 `64:ff9b::/96` or 6to4 `2002::/16` address is judged by the IPv4 address it embeds), and enforces the same checks on redirects and at dial time. A non-200 answer from the endpoint is reported by its status only; its body is not returned. The built-in local Ollama default (`http://127.0.0.1:11434/v1`) is permitted only when the request leaves `base_url` empty for the `ollama` provider.
+`POST /api/llm/models`는 요청에 전달된 프로바이더 엔드포인트와 선택적 HTTP 프록시로부터 모델 목록을 가져옵니다. 기본적으로 ARTEX는 호스트가 오직 공인 IP 주소로만 해석(resolve)되는 `http` 및 `https` URL만 허용하며(루프백, RFC1918 사설 네트워크, IPv6 고유 로컬 주소 `fc00::/7`, `169.254.169.254`와 같은 링크-로컬/클라우드 메타데이터, 미지정 및 멀티캐스트 주소, 캐리어 등급 NAT `100.64.0.0/10`, 벤치마킹 대역 `198.18.0.0/15`, `192.0.0.0/24` 및 예약 대역 `240.0.0.0/4`는 차단되며, NAT64 `64:ff9b::/96` 또는 6to4 `2002::/16` 주소는 내장된 IPv4 주소를 기준으로 판별함), 리다이렉트 및 연결(dial) 시점에도 동일한 검사를 강제합니다. 엔드포인트에서 200이 아닌 응답을 반환할 경우 상태 코드만 보고하며 응답 본문은 반환하지 않습니다. 내장된 로컬 Ollama 기본값(`http://127.0.0.1:11434/v1`)은 요청에서 `ollama` 프로바이더의 `base_url`을 비워 둔 경우에만 허용됩니다.
 
-Operators running self-hosted LLM gateways or Ollama on a LAN or Docker bridge can allow specific endpoints with `ARTEX_LLM_PRIVATE_ENDPOINTS`, a comma-separated list of exact `host:port` entries (for example, `127.0.0.1:11434,host.docker.internal:11434,192.168.1.10:11434`). A URL whose `host:port` matches an entry may resolve to a loopback or private address, or to an address in `100.64.0.0/10` or `198.18.0.0/15` (an overlay network, a fake-IP resolver), while scheme restrictions, link-local/cloud-metadata blocks, the other reserved ranges above, and redirect validation still apply; everything else stays refused. Leaving `ARTEX_LLM_PRIVATE_ENDPOINTS` unset or empty keeps the strict public-only policy. `0.0.0.0/8` is otherwise refused too, but a listed endpoint may resolve to the one address `0.250.250.254` in it, which OrbStack gives `host.docker.internal`.
+LAN 또는 Docker 브리지에서 자체 호스팅 LLM 게이트웨이나 Ollama를 실행하는 운영자는 `ARTEX_LLM_PRIVATE_ENDPOINTS`에 정확한 `host:port` 항목을 쉼표로 구분하여 지정함으로써 특정 엔드포인트를 허용할 수 있습니다(예: `127.0.0.1:11434,host.docker.internal:11434,192.168.1.10:11434`). URL의 `host:port`가 목록의 항목과 일치하면 루프백이나 사설 주소 또는 `100.64.0.0/10`이나 `198.18.0.0/15` 대역의 주소(오버레이 네트워크, fake-IP 리졸버)로 해석될 수 있지만, 스킴 제한, 링크-로컬/클라우드 메타데이터 차단, 위에서 언급한 기타 예약 대역, 리다이렉트 검증은 여전히 적용되며 그 외의 모든 대상은 계속 거부됩니다. `ARTEX_LLM_PRIVATE_ENDPOINTS`를 설정하지 않거나 비워 두면 엄격한 공인 IP 전용 정책이 유지됩니다. `0.0.0.0/8` 역시 기본적으로 거부되지만, 목록에 지정된 엔드포인트는 OrbStack이 `host.docker.internal`에 할당하는 단일 주소 `0.250.250.254`로 해석되는 것은 허용됩니다.
 
-## Agent Process Isolation
+## 에이전트 프로세스 격리
 
-### Management-network destinations
+### 관리 네트워크 대상
 
-Task egress in `ARTEX_SANDBOX=required` refuses `100.64.0.0/10` and
-`fd7a:115c:a1e0::/48`, including IPv4-mapped and standard NAT64/6to4 forms.
-Even an exact task CIDR or `0.0.0.0/0` / `::/0` cannot open these ranges.
-This applies to the worker proxy and panel tools using `sandbox.EgressPolicy`;
-it does not add network containment to sandbox-off execution or to an external
-browser/MCP service. Keep those services behind their own network policy.
+`ARTEX_SANDBOX=required` 환경에서의 태스크 아웃바운드(egress) 통신은 IPv4-매핑 주소 및 표준 NAT64/6to4 형식을 포함하여 `100.64.0.0/10` 및 `fd7a:115c:a1e0::/48` 대역을 거부합니다. 정확한 태스크 CIDR이나 `0.0.0.0/0` / `::/0`을 지정하더라도 이러한 대역은 열리지 않습니다. 이는 `sandbox.EgressPolicy`를 사용하는 워커 프록시 및 패널 도구에 적용되며, 샌드박스가 꺼진 실행 환경이나 외부 브라우저/MCP 서비스에는 네트워크 격리를 추가하지 않습니다. 해당 서비스들은 자체 네트워크 정책 뒤에서 보호해야 합니다.
 
-Notification HTTP/SMTP and the Telegram chat bridge refuse the same ranges
-at connection time. For a self-hosted integration, set
-`ARTEX_NOTIFY_PRIVATE_ENDPOINTS` to comma-separated exact `host:port` entries,
-for example `relay.example:443,[fd7a:115c:a1e0::42]:8443`. Restart the panel with
-the updated environment after adding or removing entries. With Compose,
-recreate the panel container: `docker compose restart` retains its old environment.
-Exception hostnames must be ASCII (use Punycode for internationalized domains)
-and are case-insensitive; a trailing dot must match because it changes DNS
-search behavior. Ports are required, including default ports.
-IPv6 literals may include an interface zone, for example
-`[fd7a:115c:a1e0::42%eth0]:443` (use literal `%`, not URL-encoded `%25`).
-The zone is case-sensitive and must match exactly; a zoned entry does not
-grant access to the zone-free address or another interface.
-Invalid entries grant nothing. This setting only opens the management ranges,
-not loopback/link-local/metadata destinations. `ARTEX_NOTIFY_ALLOW_LOCAL` does
-not open management ranges. DNS resolution to the configured resolver and
-dashboard links included in messages continue to work.
+알림용 HTTP/SMTP 및 Telegram 채팅 브리지도 연결 시점에 동일한 대역을 거부합니다. 자체 호스팅 연동을 위해서는 `ARTEX_NOTIFY_PRIVATE_ENDPOINTS`에 정확한 `host:port` 항목을 쉼표로 구분하여 설정하십시오(예: `relay.example:443,[fd7a:115c:a1e0::42]:8443`). 항목을 추가하거나 제거한 후에는 업데이트된 환경 변수로 패널을 재시작해야 합니다. Compose를 사용하는 경우 패널 컨테이너를 재생성하십시오(`docker compose restart`는 이전 환경 변수를 유지합니다). 예외 호스트명은 반드시 ASCII여야 하며(국제화 도메인은 Punycode 사용) 대소문자를 구분하지 않습니다. 후행 점(trailing dot)은 DNS 검색 동작을 변경하므로 정확히 일치해야 합니다. 기본 포트를 포함하여 포트는 필수입니다. IPv6 리터럴에는 `[fd7a:115c:a1e0::42%eth0]:443`과 같이 인터페이스 영역(zone)을 포함할 수 있습니다(URL 인코딩된 `%25`가 아닌 리터럴 `%` 사용). 영역은 대소문자를 구분하며 정확히 일치해야 하고, 영역이 지정된 항목은 영역이 없는 주소나 다른 인터페이스에 대한 접근을 허용하지 않습니다. 유효하지 않은 항목은 아무것도 허용하지 않습니다. 이 설정은 관리 대역만 열 뿐, 루프백/링크-로컬/메타데이터 대상은 열지 않습니다. `ARTEX_NOTIFY_ALLOW_LOCAL`은 관리 대역을 열지 않습니다. 설정된 리졸버로의 DNS 해석 및 메시지에 포함된 대시보드 링크는 계속 정상 작동합니다.
 
-LLM integrations retain their separate `ARTEX_LLM_PRIVATE_ENDPOINTS` policy.
-Neither service allowlist grants task tools access. Previously scoped
-management-network targets will be refused after the upgrade is applied.
+LLM 연동은 별도의 `ARTEX_LLM_PRIVATE_ENDPOINTS` 정책을 유지합니다. 두 서비스 허용 목록 중 어느 것도 태스크 도구에 접근 권한을 부여하지 않습니다. 업그레이드가 적용된 후에는 이전에 범위로 지정되었던 관리 네트워크 대상이 거부됩니다.
 
-For an upgrade, stop affected task execution and terminate its old worker and
-proxy containers/Pods, confirming they have terminated; preserve workspace
-volumes. Upgrade every panel replica, the runner, proxy images and Kubernetes
-chart together, confirming that no old panel process remains.
-A runner restart alone is insufficient: Kubernetes can adopt live proxies
-with their previous image and environment, and Docker recovery cleanup can fail.
-Before resuming affected task commands, recreate and verify their sandboxes:
-the proxy must use the updated image and `ARTEX_NEVER_CIDRS` must contain the
-management ranges and embedded forms listed above. On Kubernetes, also verify
-the per-task NetworkPolicy excludes those ranges; Helm admission checks object
-writes and does not update existing Pods. Readiness alone does not verify these
-denials: test them against controlled fixtures. Also verify a panel tool refuses
-a controlled management destination even when task scope includes it, and
-verify panel notification refusal without a matching endpoint exception.
-Keep tasks stopped if replacement or verification fails.
+업그레이드 시에는 영향을 받는 태스크 실행을 중지하고 이전 워커 및 프록시 컨테이너/Pod를 종료한 뒤 완전히 종료되었는지 확인하십시오(워크스페이스 볼륨은 보존). 모든 패널 레플리카, 러너(runner), 프록시 이미지 및 Kubernetes 차트를 함께 업그레이드하고 이전 패널 프로세스가 남아 있지 않은지 확인하십시오. 러너만 재시작하는 것으로는 충분하지 않습니다. Kubernetes는 이전 이미지와 환경 변수를 가진 실행 중인 프록시를 그대로 수용할 수 있으며, Docker 복구 정리가 실패할 수 있습니다. 영향을 받는 태스크 명령을 재개하기 전에 샌드박스를 재생성하고 검증하십시오. 프록시는 업데이트된 이미지를 사용해야 하며, `ARTEX_NEVER_CIDRS`에는 위에 나열된 관리 대역 및 내장 형식이 포함되어야 합니다. Kubernetes에서는 태스크별 NetworkPolicy가 해당 대역을 제외하는지도 확인하십시오. Helm 어드미션은 오브젝트 쓰기만 검사하며 기존 Pod를 업데이트하지 않습니다. Readiness 상태만으로는 이러한 차단이 검증되지 않으므로 통제된 픽스처(fixture)를 대상으로 직접 테스트하십시오. 또한 태스크 범위에 관리 대상이 포함되어 있더라도 패널 도구가 이를 거부하는지, 그리고 일치하는 엔드포인트 예외가 없을 때 패널 알림이 거부되는지도 확인하십시오. 교체 또는 검증에 실패한 경우 태스크를 중지 상태로 유지하십시오.
 
-CGNAT is shared with other networks; these ranges do not identify every tailnet
-route. Subnet routers can expose other prefixes. Custom protected CIDRs and
-task-specific exceptions are outside this initial policy; unrelated RFC1918
-scope and notification behavior are unchanged.
+CGNAT은 다른 네트워크와도 공유되므로 이 대역들이 모든 tailnet 경로를 식별하지는 않습니다. 서브넷 라우터는 다른 프리픽스를 노출할 수 있습니다. 사용자 지정 보호 CIDR 및 태스크별 예외는 이 초기 정책의 범위에 포함되지 않으며, 이와 무관한 RFC1918 범위 및 알림 동작은 변경되지 않습니다.
 
-### Executor isolation
+### 실행기(Executor) 격리
 
-The server runs as root, but the processes an agent starts (Bash, the interactive shell, custom tools and stdio MCP servers) run as the unprivileged uid and gid set by `-exec-uid` and `-exec-gid` (default 10001). Only the run directories and their own home (`<data>/exec-home`) are writable by them. No agent working directory is an ancestor of another: the main agent and the planner work in `tasks/<id>/main`, a worker in `tasks/<id>/i<N>`, a chat in `sessions/<id>`. Their parents (`tasks/`, `sessions/` and `tasks/<id>`) are root:root 0755, so the executor cannot create, rename or remove an entry there, and only the leaves are shared with the executor group (setgid, 0775); with the drop active the server creates each level without following a symlink. With `ARTEX_SANDBOX=required`, `tasks/<id>` is also the `/workspace` of the task's containers, which run as the executor uid: when an agent of the task starts, the server makes it root with the executor group, 3775 (setgid and sticky), so a container can add entries there and cannot rename or remove a run directory. `artex-runner` still gives the directory to that uid when it starts a container, and until the next agent of the task starts, its processes can rename the run directories too. Entries that a task already had directly under `tasks/<id>/` before this layout (uploads, files the main agent wrote there) are not moved and are shared with the executor group again, at start-up and on archive restore, so for tasks in progress too, while `tasks/<id>` itself stays root:root 0755: the main agent's new run directory `main/` is empty on its first turn, and the earlier artifacts stay under `tasks/<id>/` and are reached through Bash only. `keys/` (`jwt.key`, `secret.key`), the config file and the MITM CA key are root-only, and the server's environment block no longer carries `ARTEX_PG_DSN`, `ARTEX_SECRET_KEY`, the LLM API keys or the LLM proxy and base URLs (Linux). The agent's file tools (Read, Write, Edit, MultiEdit, LS, Glob, Grep) run inside the server but reach only the run's working directory, for a worker also the `shared` directory of its task, and for Read, LS and Grep alone the spill directory of the run's own task or chat session (see below): paths are opened through `os.Root`, so absolute paths elsewhere, `..` and symlinks leading out are refused, and a working directory reached through any symlink is refused. The executor cannot replace a run directory or one of its parents, so the race that remains is the swap between an `EvalSymlinks` check and the open of a file inside a run directory, which the executor can do only inside a leaf (every executor process has the same identity, so this is any leaf, never a leaf itself or its parents). `ingest_bbot` reads its file through the same confinement. Custom-tool scripts are protected only when the executor privilege drop is active: they are then written to `<data>/exec-scripts`, a root-owned directory the executor can read and cannot change; with the drop disabled they still go to `.tools/` under the run directory. Command-output spills (the full output of a tool call over the size cap, written by Norma inside the server) follow the same rule: with the drop active they go to a root-owned directory per task or chat session outside the run directory, `<data>/spill/tasks/<id>` or `<data>/spill/sessions/<id>` (root with the executor group, 0750, below root:root 0755 parents), which is deleted and archived with the task, or deleted with the conversation. The executor cannot create, rename or remove an entry there. Norma writes a spill file 0600 and the server makes it root with the executor group, 0640, when the tool call returns: the agent reads it with Read, LS or Grep, by its absolute path, or with Bash where its shell sees the data directory. The file tools take the task or session from the run, not from the path, so the spill of another task or session is refused, and Write, Edit, MultiEdit and Glob are refused there. All agents of a task share its spill directory. With the drop disabled spills still go to `cmd-output/` under the run directory. Residual, not closed here: the other root reads and writes by path remain open, and a symlink the executor places can redirect them, so root may read or write outside the workspace. They are `ingest_scan_output` (a root read by path), chat uploads under the `tasks/<id>/main/uploads/` or `sessions/<id>/uploads/` directories, task archive packaging (`lstat` then open by path), and the background-task output that Norma writes inside the server under `os.TempDir()/norma` (`<tmp>/norma/<session>/tasks/`), a path ARTEX does not choose: with the drop active the server creates that directory root:root 0755 at start-up, before any agent process runs, and refuses to start when it is a symlink or not a directory, or when a pre-existing `<tmp>/norma` is one the executor can write (this can refuse a start that worked before; the operator remedy is to remove that directory or set `TMPDIR` to a directory the executor cannot write; ARTEX never modifies or deletes the directory), but a directory already there under another owner is used as found, with a warning in the log. `TMPDIR` must be a root-controlled path: the start-up check follows `TMPDIR` and inspects `<tmp>/norma` and its immediate parent only, so a symlink or an ancestor below a directory the executor can write is not detected, and POSIX ACLs are not inspected. The `ask_operator` image staging is narrower than those. It creates `tasks/<id>/uploads` with `Mkdir` and checks it with `Lstat` (a symlink or anything that is not a directory is refused), gives the copy a random name `ask-operator-<unixnano>-<8 hex>.<ext>` created with `O_EXCL` and mode 0640, so it never overwrites a file, and opens the source only when the `Lstat` of the path and the `Stat` of the opened file agree (`os.SameFile`). What remains there: a directory component inside the run directory can be swapped for a symlink between the check and the open, so root can still read a file outside the run directory and stage a copy of it; an `uploads/` directory that existed before start-up or an archive restore is shared with the executor group and stays group-writable, so a staged copy can be replaced after it is written and the operator may see another image; with `fs.protected_hardlinks=0` a hard link to a file the executor cannot read is copied; and a FIFO swapped in after the `Lstat` blocks the call. The Docker image has no setuid programs and `docker-compose.yml` sets `no-new-privileges`. These are a containment layer, not a sandbox: an executor can still read world-readable files under the data directory, reach the loopback API and the database if the network allows it, and use any credential it was given through the platform. Persistence tools (custom tools, MCP servers, skills) need operator approval by default.
+서버는 root 권한으로 실행되지만, 에이전트가 시작하는 프로세스(Bash, 대화형 셸, 커스텀 도구 및 stdio MCP 서버)는 `-exec-uid`와 `-exec-gid`(기본값 10001)로 설정된 비특권 UID와 GID로 실행됩니다. 해당 프로세스가 쓸 수 있는 위치는 실행 디렉터리(run directory)와 자체 홈 디렉터리(`<data>/exec-home`)뿐입니다. 어떤 에이전트의 작업 디렉터리도 다른 에이전트 작업 디렉터리의 상위 디렉터리가 아닙니다. 메인 에이전트와 플래너는 `tasks/<id>/main`에서, 워커는 `tasks/<id>/i<N>`에서, 채팅은 `sessions/<id>`에서 작업합니다. 이들의 상위 디렉터리(`tasks/`, `sessions/` 및 `tasks/<id>`)는 `root:root` `0755` 권한을 가지므로 실행기는 해당 위치에서 항목을 생성, 이름 변경 또는 삭제할 수 없으며, 말단(leaf) 디렉터리만 실행기 그룹과 공유됩니다(setgid, `0775`). 권한 강등(drop)이 활성화된 경우 서버는 심볼릭 링크를 따라가지 않고 각 단계를 생성합니다. `ARTEX_SANDBOX=required`인 경우 `tasks/<id>`는 태스크 컨테이너의 `/workspace`이기도 하며 컨테이너 역시 실행기 UID로 실행됩니다. 태스크의 에이전트가 시작될 때 서버는 이 디렉터리를 root 소유 및 실행기 그룹, `3775`(setgid 및 sticky) 권한으로 설정하여 컨테이너가 그 안에 항목을 추가할 수는 있지만 실행 디렉터리의 이름을 바꾸거나 삭제할 수는 없도록 합니다. `artex-runner`는 컨테이너를 시작할 때 여전히 해당 UID에 디렉터리를 부여하며, 태스크의 다음 에이전트가 시작되기 전까지는 그 프로세스들도 실행 디렉터리의 이름을 변경할 수 있습니다. 이 레이아웃 이전에 태스크가 `tasks/<id>/` 바로 아래에 이미 가지고 있던 항목들(업로드 파일, 메인 에이전트가 그곳에 작성한 파일)은 이동되지 않고 시작 시점 및 아카이브 복원 시 실행기 그룹과 다시 공유되므로 진행 중인 태스크에도 동일하게 적용되며, `tasks/<id>` 자체는 `root:root` `0755`로 유지됩니다. 메인 에이전트의 새 실행 디렉터리 `main/`은 첫 번째 턴에 비어 있고, 기존 아티팩트는 `tasks/<id>/` 아래에 남아 Bash를 통해서만 접근할 수 있습니다. `keys/`(`jwt.key`, `secret.key`), 설정 파일 및 MITM CA 키는 root 전용이며, 서버의 환경 블록에는 더 이상 `ARTEX_PG_DSN`, `ARTEX_SECRET_KEY`, LLM API 키 또는 LLM 프록시 및 기본 URL이 포함되지 않습니다(Linux). 에이전트의 파일 도구(Read, Write, Edit, MultiEdit, LS, Glob, Grep)는 서버 내부에서 실행되지만 접근 범위는 해당 실행의 작업 디렉터리, 워커의 경우 해당 태스크의 `shared` 디렉터리, 그리고 Read, LS 및 Grep에 한해 해당 실행의 태스크 또는 채팅 세션의 스필(spill) 디렉터리(아래 참고)로 제한됩니다. 경로는 `os.Root`를 통해 열리므로 다른 곳을 가리키는 절대 경로, `..` 및 외부로 나가는 심볼릭 링크는 거부되며, 심볼릭 링크를 거쳐 도달하는 작업 디렉터리도 거부됩니다. 실행기는 실행 디렉터리나 그 상위 디렉터리를 교체할 수 없으므로, 남아 있는 경쟁 조건(race)은 실행 디렉터리 내부에서 `EvalSymlinks` 검사와 파일 열기(open) 사이에 발생하는 교체뿐이며, 실행기는 이를 말단 디렉터리 내부에서만 수행할 수 있습니다(모든 실행기 프로세스가 동일한 ID를 가지므로 임의의 말단 디렉터리에는 영향을 미칠 수 있으나 말단 디렉터리 자체나 그 상위 디렉터리는 변경 불가). `ingest_bbot`도 동일한 격리 경계를 통해 파일을 읽습니다. 커스텀 도구 스크립트는 실행기 권한 강등이 활성화된 경우에만 보호되며, 이때 실행기가 읽을 수는 있지만 변경할 수 없는 root 소유 디렉터리인 `<data>/exec-scripts`에 기록됩니다. 권한 강등이 비활성화된 경우에는 여전히 실행 디렉터리 아래 `.tools/`에 저장됩니다. 명령 출력 스필(크기 제한을 초과한 도구 호출의 전체 출력으로, 서버 내부에서 Norma가 기록)도 동일한 규칙을 따릅니다. 권한 강등이 활성화된 경우 실행 디렉터리 외부의 태스크 또는 채팅 세션별 root 소유 디렉터리인 `<data>/spill/tasks/<id>` 또는 `<data>/spill/sessions/<id>`(`root:root` `0755` 상위 디렉터리 아래 root 소유 및 실행기 그룹, `0750`)에 저장되며, 태스크와 함께 삭제 및 아카이브되거나 대화와 함께 삭제됩니다. 실행기는 그곳에서 항목을 생성, 이름 변경 또는 삭제할 수 없습니다. Norma는 스필 파일을 `0600`으로 작성하고 도구 호출이 반환될 때 서버가 이를 root 소유 및 실행기 그룹, `0640`으로 변경합니다. 에이전트는 Read, LS 또는 Grep으로 절대 경로를 지정해 읽거나, 셸에서 데이터 디렉터리가 보이는 경우 Bash로 읽습니다. 파일 도구는 경로가 아닌 실행 컨텍스트에서 태스크나 세션을 가져오므로 다른 태스크나 세션의 스필에 대한 접근은 거부되며, 해당 위치에서는 Write, Edit, MultiEdit 및 Glob도 거부됩니다. 한 태스크의 모든 에이전트는 동일한 스필 디렉터리를 공유합니다. 권한 강등이 비활성화된 경우 스필은 여전히 실행 디렉터리 아래 `cmd-output/`에 저장됩니다. 여기서 닫히지 않은 잔여 위험(Residual): 경로 기반의 다른 root 읽기 및 쓰기 작업은 여전히 열려 있으며, 실행기가 배치한 심볼릭 링크로 이를 리다이렉트할 수 있으므로 root가 워크스페이스 외부를 읽거나 쓸 수 있습니다. 여기에는 `ingest_scan_output`(경로 기반 root 읽기), `tasks/<id>/main/uploads/` 또는 `sessions/<id>/uploads/` 디렉터리 아래의 채팅 업로드, 태스크 아카이브 패키징(`lstat` 후 경로로 열기), 그리고 Norma가 서버 내부의 `os.TempDir()/norma`(`<tmp>/norma/<session>/tasks/`) 아래에 기록하는 백그라운드 태스크 출력이 포함됩니다. 이 경로는 ARTEX가 직접 선택하는 경로가 아닙니다. 권한 강등이 활성화되면 서버는 에이전트 프로세스가 실행되기 전 시작 시점에 해당 디렉터리를 `root:root` `0755`로 생성하며, 심볼릭 링크이거나 디렉터리가 아닌 경우 또는 기존 `<tmp>/norma`가 실행기가 쓸 수 있는 상태인 경우 시작을 거부합니다(이로 인해 이전에는 작동하던 시작이 거부될 수 있으며, 운영자 해결 방법은 해당 디렉터리를 제거하거나 `TMPDIR`을 실행기가 쓸 수 없는 디렉터리로 설정하는 것입니다. ARTEX는 해당 디렉터리를 절대 수정하거나 삭제하지 않습니다). 다만 다른 소유자 아래 이미 존재하는 디렉터리는 로그에 경고를 남긴 채 발견된 상태 그대로 사용됩니다. `TMPDIR`은 반드시 root가 제어하는 경로여야 합니다. 시작 시 검사는 `TMPDIR`을 따라가 `<tmp>/norma`와 그 직계 상위 디렉터리만 검사하므로, 실행기가 쓸 수 있는 디렉터리 아래의 심볼릭 링크나 상위 경로는 탐지되지 않으며 POSIX ACL도 검사하지 않습니다. `ask_operator` 이미지 스테이징은 이들보다 범위가 좁습니다. `Mkdir`로 `tasks/<id>/uploads`를 생성하고 `Lstat`으로 검사하며(심볼릭 링크나 디렉터리가 아닌 항목은 거부), `O_EXCL` 및 `0640` 모드로 `ask-operator-<unixnano>-<8 hex>.<ext>`라는 무작위 이름을 생성해 복사하므로 기존 파일을 절대 덮어쓰지 않으며, 경로의 `Lstat` 결과와 열린 파일의 `Stat` 결과가 일치할 때(`os.SameFile`)만 원본을 엽니다. 그럼에도 남아 있는 위험은 다음과 같습니다: 검사와 열기 사이에 실행 디렉터리 내부의 디렉터리 구성 요소가 심볼릭 링크로 교체되면 root가 여전히 실행 디렉터리 외부의 파일을 읽어 복사본을 스테이징할 수 있고, 시작 또는 아카이브 복원 이전에 이미 존재하던 `uploads/` 디렉터리는 실행기 그룹과 공유되며 그룹 쓰기 가능 상태로 유지되므로 스테이징된 복사본이 기록된 후 교체되어 운영자에게 다른 이미지가 보일 수 있습니다. 또한 `fs.protected_hardlinks=0`인 경우 실행기가 읽을 수 없는 파일에 대한 하드 링크가 복사될 수 있으며, `Lstat` 이후 FIFO로 교체되면 호출이 블록될 수 있습니다. Docker 이미지에는 setuid 프로그램이 없으며 `docker-compose.yml`에는 `no-new-privileges`가 설정되어 있습니다. 이는 샌드박스가 아닌 격리 계층(containment layer)입니다. 실행기는 여전히 데이터 디렉터리 아래의 전체 읽기 가능(world-readable) 파일을 읽을 수 있고, 네트워크가 허용하는 경우 루프백 API 및 데이터베이스에 접근할 수 있으며, 플랫폼을 통해 전달된 모든 자격 증명을 사용할 수 있습니다. 영속성 도구(커스텀 도구, MCP 서버, 스킬)는 기본적으로 운영자 승인이 필요합니다.
 
-### Built-in destructive-command rules
+### 내장 파괴적 명령 규칙
 
-The seeded `[built-in]` destructive-command intercept rules (covering `rm -rf`, critical system paths, `find -delete`, `shutil.rmtree`, disk wipes, SQL drops, and destructive HTTP requests) are a defense-in-depth tripwire against common and accidental destructive command spellings, not an exhaustive syscall-level security boundary. A command running in an unrestricted interpreter or through arbitrary scripting can perform equivalent filesystem or state changes without matching every pattern. Operators who rely on hard filesystem and process containment must run with `ARTEX_SANDBOX=required` (isolated per-task worker container with read-only root filesystem and writable `/workspace` only). Landlock enforcement is configured separately on `artex-runner` via `ARTEX_LANDLOCK`: its default `enforce` mode degrades to running unconfined with a warning when a worker cannot enforce Landlock, so operators who require fail-closed Landlock confinement must additionally set `ARTEX_LANDLOCK=required` on the runner and verify worker kernel/runtime Landlock support.
+기본 시드(seeded) `[built-in]` 파괴적 명령 차단 규칙(`rm -rf`, 주요 시스템 경로, `find -delete`, `shutil.rmtree`, 디스크 초기화, SQL DROP 및 파괴적 HTTP 요청 대상)은 흔하거나 실수로 발생하는 파괴적 명령 표기에 대한 심층 방어(defense-in-depth) 트립와이어일 뿐, 철저한 시스템 콜 수준의 보안 경계가 아닙니다. 제한 없는 인터프리터나 임의의 스크립팅을 통해 실행되는 명령은 모든 패턴에 일치하지 않고도 동일한 파일시스템 또는 상태 변경을 수행할 수 있습니다. 엄격한 파일시스템 및 프로세스 격리에 의존하는 운영자는 반드시 `ARTEX_SANDBOX=required`(읽기 전용 루트 파일시스템과 쓰기 가능한 `/workspace`만 갖춘 격리된 태스크별 워커 컨테이너)로 실행해야 합니다. Landlock 강제는 `artex-runner`에서 `ARTEX_LANDLOCK`으로 별도 구성됩니다. 기본 `enforce` 모드는 워커가 Landlock을 강제할 수 없을 때 경고와 함께 비격리 실행으로 저하(degrade)되므로, fail-closed 방식의 Landlock 격리가 필요한 운영자는 러너에 `ARTEX_LANDLOCK=required`를 추가로 설정하고 워커 커널/런타임의 Landlock 지원 여부를 확인해야 합니다.
 
-## What to Expect
+## 예상 처리 절차
 
-This is an open-source project maintained on a best-effort basis. We aim to acknowledge a report within about a week and keep you updated, but we cannot guarantee specific response or fix timeframes.
+이 프로젝트는 최선 노력(best-effort) 기반으로 유지 관리되는 오픈소스 프로젝트입니다. 약 일주일 이내에 제보 접수 확인을 회신하고 진행 상황을 지속적으로 공유하는 것을 목표로 하지만, 구체적인 응답 또는 수정 기한을 보장할 수는 없습니다.
 
-## If a Report Is Accepted
+## 제보가 승인된 경우
 
-- We will open a private **GitHub Security Advisory** for coordination.
-- We will identify the release containing the fix when it is published.
-- We may request a **CVE** if the vulnerability qualifies.
-- We will credit you or your organization in the advisory if you wish.
-- Default disclosure timing: **90 days** after a fix is available, or earlier by mutual agreement. If the vulnerability is being exploited in the wild, we may disclose earlier.
+- 조율을 위해 비공개 **GitHub Security Advisory**를 개설합니다.
+- 수정 사항이 배포되면 해당 수정이 포함된 릴리스를 명시합니다.
+- 취약점이 요건을 충족하는 경우 **CVE**를 요청할 수 있습니다.
+- 원하실 경우 권고문(advisory)에 제보자 본인 또는 소속 기관의 크레딧을 기재합니다.
+- 기본 공개 시점: 패치가 제공된 후 **90일** 이내, 또는 상호 합의에 따라 더 이른 시점에 공개합니다. 취약점이 실제 환경에서 악용(in the wild)되고 있는 경우 더 일찍 공개할 수 있습니다.
 
-## If a Report Is Declined
+## 제보가 반려된 경우
 
-We will explain the reason, for example:
-- It is not a security vulnerability but intended behavior.
-- It is outside ARTEX’s scope (e.g., an issue in an LLM provider, PostgreSQL, Docker, or a browser).
-- There is insufficient information to reproduce it.
-- The report only states that “the tool can be misused” without identifying a specific technical flaw in ARTEX.
+다음과 같은 반려 사유를 안내해 드립니다:
+- 보안 취약점이 아니라 의도된 동작인 경우
+- ARTEX의 범위를 벗어난 문제인 경우(예: LLM 프로바이더, PostgreSQL, Docker 또는 브라우저 자체의 문제)
+- 재현하기에 정보가 불충분한 경우
+- ARTEX 내 특정 기술적 결함을 식별하지 않고 단순히 "이 도구가 악용될 수 있다"고만 기술한 제보인 경우
 
-Where appropriate, we may convert the report into a public hardening issue or feature request.
+적절한 경우, 해당 제보를 공개 보안 강화(hardening) 이슈 또는 기능 요청으로 전환할 수 있습니다.
 
-## Out of Scope
+## 범위 외 항목
 
-The following are generally **not** considered ARTEX security vulnerabilities:
-- Attacks or scans against systems you do not own or are not authorized to test.
-- Self-XSS, spam, or brute-force without real impact.
-- Large-scale DoS/DDoS or resource-exhaustion attacks.
-- Social engineering targeting maintainers or users.
-- Issues that exist only in third-party dependencies and do not affect ARTEX.
-- Reports that “ARTEX can be used to attack systems” when the user has valid authorization — this is the nature of a penetration-testing tool, not a vulnerability.
-- Missing headers or hardening configuration without a concrete security impact.
+다음 항목은 일반적으로 ARTEX의 보안 취약점으로 간주되지 **않습니다**:
+- 본인이 소유하지 않았거나 테스트 인가를 받지 않은 시스템에 대한 공격 또는 스캔
+- 실질적인 영향이 없는 Self-XSS, 스팸 또는 무차별 대입 공격(brute-force)
+- 대규모 DoS/DDoS 또는 리소스 고갈 공격
+- 메인테이너 또는 사용자를 대상으로 한 사회공학(Social engineering) 공격
+- 서드파티 종속성에만 존재하며 ARTEX에는 영향을 미치지 않는 문제
+- 사용자가 정당한 인가를 받은 상태에서 "ARTEX가 시스템을 공격하는 데 사용될 수 있다"는 제보 — 이는 침투 테스트 도구의 본질이지 취약점이 아닙니다.
+- 구체적인 보안 영향이 없는 누락된 헤더 또는 보안 강화(hardening) 설정
 
-## Safe Harbor
+## 세이프 하버(Safe Harbor)
 
-We welcome ethical security research. If you follow this policy and test only within authorized scope, we will not pursue legal action against you for good-faith research. This does not exempt you from applicable laws in your jurisdiction.
+당사는 윤리적 보안 연구를 환영합니다. 본 정책을 준수하고 인가된 범위 내에서만 테스트한 선의의 연구에 대해서는 법적 조치를 취하지 않습니다. 단, 이것이 관할권 내의 관련 법률 적용을 면제하는 것은 아닙니다.
 
-## Disclosure Policy
+## 공개 정책
 
-- Do not publicly disclose vulnerability details before a fix is available or before the coordinated disclosure period ends.
-- Do not publish a public PoC without maintainer consent.
-- If you do not receive a response within a reasonable time, please ping the contact channel above before disclosing.
+- 패치가 제공되기 전이나 조율된 공개 기간이 종료되기 전에는 취약점 세부 정보를 공개하지 마십시오.
+- 메인테이너의 동의 없이 공개 PoC를 게시하지 마십시오.
+- 합리적인 시간 내에 응답을 받지 못한 경우, 공개하기 전에 위의 연락 채널로 먼저 다시 문의해 주십시오.
 
-Thank you for helping make ARTEX safer.
+ARTEX를 더 안전하게 만드는 데 도움을 주셔서 감사합니다.
 
-## Key rotation & fail-closed startup
+## 키 교체 및 Fail-Closed 시작
 
-- **Fail-closed startup**: ARTEX tightens the key directory to `0700` on startup
-  (counteracting host bind mounts that mask the image's `0700`), verifies in
-  `IsolationSelfTest` that `keys/`, `jwt.key`, `secret.key`, and `config.json`
-  are unreadable by the executor UID, and refuses to start if isolation checks
-  fail unless `ARTEX_ALLOW_UNISOLATED=1` is explicitly set.
-- **Secret rotation**: Use `scripts/rotate-secrets.sh` (see `docs/OPS.md`) to
-  atomically rotate `jwt.key` and `secret.key`, re-encrypt all database secrets
-  at rest in one transaction, and invalidate all active JWT sessions.
+- **Fail-Closed 시작**: ARTEX는 시작 시 키 디렉터리 권한을 `0700`으로 강화하고(이미지의 `0700` 권한을 가리는 호스트 바인드 마운트에 대응), `IsolationSelfTest`에서 `keys/`, `jwt.key`, `secret.key` 및 `config.json`이 실행기 UID로 읽을 수 없는 상태인지 검증하며, `ARTEX_ALLOW_UNISOLATED=1`이 명시적으로 설정되어 있지 않는 한 격리 검사에 실패하면 시작을 거부합니다.
+- **시크릿 교체**: `scripts/rotate-secrets.sh`(`docs/OPS.md` 참고)를 사용하여 `jwt.key`와 `secret.key`를 원자적으로 교체하고, 데이터베이스에 저장된 모든 시크릿을 단일 트랜잭션으로 재암호화하며, 활성화된 모든 JWT 세션을 무효화하십시오.
