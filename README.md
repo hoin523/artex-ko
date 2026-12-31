@@ -832,6 +832,16 @@ flowchart TB
 
 ---
 
+---
+
+## 방어 · 탐지 팩 (Defense & Detection Pack)
+
+블루팀/방어·모니터링 학습을 위해 [`jiwoochris/artex-global`](https://github.com/jiwoochris/artex-global) (AGPL-3.0)에서 추출·이식한 방어 전용 탐지 규칙과 한국어 문서입니다.
+
+* **[방어 · 탐지 가이드 (`docs/defense-ko.md`)](docs/defense-ko.md)** ([English](docs/defense-en.md)) — ARTEX 실행 흔적 식별, SIEM 상관 탐지 전략, 방어 체크리스트
+* **[탐지 규칙 팩 (`detections/README.ko.md`)](detections/README.ko.md)** — Sigma 원자/상관 규칙 9종(`detections/sigma/`), Suricata IDS 규칙(`detections/suricata/artex.rules`), MITRE ATT&CK Navigator 레이어(`detections/attack/`), IoC 지표 CSV/MISP(`detections/indicators/`), 호스트 포렌식 트리아지 스크립트(`detections/triage/artex_host_triage.py`)
+* **[취약점 트래픽 증거 가이드 (`docs/finding-traffic-evidence-ko.md`)](docs/finding-traffic-evidence-ko.md)** ([English](docs/finding-traffic-evidence-en.md))
+
 ## 참고 자료 및 선행 프로젝트
 
 - [Cairn](https://github.com/oritera/Cairn)
